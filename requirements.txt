@@ -1,0 +1,6 @@
+Django
+django-allauth
+djangorestframework
+django-cors-headers
+mysqlclient
+python-dotenv
