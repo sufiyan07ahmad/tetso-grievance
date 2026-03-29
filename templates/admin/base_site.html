@@ -1,0 +1,113 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | Tetso College Registry{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+        
+        <img src="{% static 'images/tetso-logo.png' %}" height="40" alt="Tetso College Logo" style="filter: brightness(0) invert(1);">
+        
+        
+    </a>
+</h1>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+<style>
+    /* Tetso College Custom Admin Theme Variables */
+    :root {
+        --primary: #003e5c;      /* Tetso Teal */
+        --secondary: #f2a900;    /* Tetso Gold */
+        --accent: #8b0000;       /* Tetso Red */
+        --primary-fg: #ffffff;   /* White text */
+        
+        --body-font-family: 'Inter', sans-serif;
+        --header-font-family: 'Noto Serif', serif;
+    }
+
+    /* Base Typography and Background */
+    body { 
+        font-family: var(--body-font-family); 
+        background-color: #f8fafc;
+    }
+
+    /* Main Top Header Styling */
+    #header { 
+        background: var(--primary); 
+        color: var(--primary-fg); 
+        padding: 10px 20px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    #header a:link, #header a:visited { 
+        color: var(--primary-fg); 
+    }
+
+    /* Breadcrumbs (The secondary navigation bar underneath the header) */
+    div.breadcrumbs { 
+        background: var(--secondary); 
+        color: #000; 
+        padding: 10px 20px;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    div.breadcrumbs a { 
+        color: #000; 
+        font-weight: 700; 
+        text-decoration: none;
+    }
+    div.breadcrumbs a:focus, div.breadcrumbs a:hover {
+        color: var(--primary);
+    }
+
+    /* Module Headers (The dark bars above the tables) */
+    .module h2, .module caption, .inline-group h2 { 
+        background: var(--primary); 
+        font-family: var(--header-font-family);
+        font-size: 1.1rem;
+        padding: 8px 15px;
+    }
+
+    /* Standard Buttons */
+    .button, input[type=submit], input[type=button], .submit-row input, a.button { 
+        background: var(--primary); 
+        border-radius: 6px; 
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+    .button:hover, input[type=submit]:hover, input[type=button]:hover {
+        background: #002b40; /* Darker teal on hover */
+    }
+    
+    /* Primary Action Buttons (e.g., the 'Save' button) */
+    .button.default, input[type=submit].default, .submit-row input.default { 
+        background: var(--secondary); 
+        color: #000; 
+    }
+    .button.default:hover, input[type=submit].default:hover { 
+        background: #d99700; /* Darker gold on hover */
+    }
+
+    /* Global Links */
+    a:link, a:visited {
+        color: var(--primary);
+    }
+    a:hover {
+        color: var(--secondary);
+    }
+
+    /* Sidebar and Filters */
+    div#content-related .module h2 {
+        background: var(--primary);
+    }
+</style>
+{% endblock %}

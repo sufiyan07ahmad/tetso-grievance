@@ -1,0 +1,454 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Tetso College | Lodge a Grievance</title>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@300&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --teal: #1a5c78; --teal-dark: #134559; --teal-light: #e8f3f8;
+            --gold: #c98a12; --gold-light: #fdf3e0;
+            --slate-bg: #f4f7fa; --border: #e3eaf2;
+            --text: #1e293b; --muted: #64748b; --white: #ffffff;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--slate-bg); color: var(--text); opacity: 0; transition: opacity 0.4s ease; }
+
+        #sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 45; display: none; }
+        aside {
+            width: 240px; height: 100vh; position: fixed; left: 0; top: 0;
+            display: flex; flex-direction: column;
+            background: var(--teal-dark); z-index: 50; transition: transform 0.3s ease; overflow: hidden;
+        }
+        aside::before { content: ''; display: block; height: 3px; background: linear-gradient(90deg, var(--gold), #e6a820, var(--gold)); flex-shrink: 0; }
+        .sidebar-inner { display: flex; flex-direction: column; flex: 1; padding: 1.5rem 1rem; overflow-y: auto; }
+        .sidebar-logo-wrap { display: flex; align-items: center; gap: 0.75rem; padding: 0 0.5rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 1.25rem; }
+        .sidebar-logo-wrap img { height: 40px; object-fit: contain; filter: brightness(0) invert(1); opacity: 0.9; }
+        .sidebar-close { display: none; background: none; border: none; color: rgba(255,255,255,0.6); cursor: pointer; margin-left: auto; }
+        nav { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+        .nav-label { font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.14em; color: rgba(255,255,255,0.35); font-weight: 700; padding: 0.5rem 0.75rem; }
+        nav a { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.85rem; border-radius: 0.55rem; text-decoration: none; font-size: 0.855rem; font-weight: 500; color: rgba(255,255,255,0.65); transition: all 0.15s; }
+        nav a .material-symbols-outlined { font-size: 1.2rem; }
+        nav a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        nav a.active { background: rgba(201,138,18,0.2); color: #f0c96a; border-left: 3px solid var(--gold); }
+        .sidebar-bottom { padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); margin-top: auto; }
+        .logout-btn { width: 100%; display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.85rem; border-radius: 0.55rem; background: none; border: none; color: rgba(255,255,255,0.5); font-size: 0.855rem; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+        .logout-btn:hover { background: rgba(239,68,68,0.12); color: #fca5a5; }
+
+        main { margin-left: 240px; min-height: 100vh; display: flex; flex-direction: column; }
+        header { position: sticky; top: 0; z-index: 30; background: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 2rem; box-shadow: 0 1px 8px rgba(0,0,0,0.05); }
+        .header-left { display: flex; align-items: center; gap: 0.75rem; }
+        .menu-btn { display: none; background: none; border: none; color: var(--teal); cursor: pointer; }
+        .header-title { font-family: 'EB Garamond', serif; font-size: 1.2rem; color: var(--teal-dark); font-weight: 700; }
+        .back-link { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+        .back-link:hover { color: var(--teal); }
+
+        .content { padding: 2.5rem 2rem; flex: 1; max-width: 900px; margin: 0 auto; width: 100%; }
+
+        /* Page Header */
+        .page-header { margin-bottom: 2rem; }
+        .page-header-tag { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; color: var(--gold); margin-bottom: 0.4rem; }
+        .page-header h1 { font-family: 'EB Garamond', serif; font-size: 2rem; color: var(--teal-dark); font-weight: 700; }
+        .page-header p { font-size: 0.85rem; color: var(--muted); margin-top: 0.35rem; max-width: 520px; line-height: 1.65; }
+
+        /* Form Card */
+        .form-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 1.25rem;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(26,92,120,0.05);
+        }
+        .form-card-header {
+            background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 100%);
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .form-card-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), #e6a820);
+        }
+        .form-card-header .material-symbols-outlined { font-size: 1.5rem; color: #f0c96a; }
+        .form-card-header h2 { font-family: 'EB Garamond', serif; font-size: 1.2rem; color: #fff; font-weight: 700; }
+        .form-card-header p { font-size: 0.78rem; color: rgba(255,255,255,0.6); margin-top: 0.15rem; }
+        .form-body { padding: 2rem; }
+
+        /* Form Controls */
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 1.25rem; }
+        .form-group:last-child { margin-bottom: 0; }
+        label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal-dark); }
+        .form-hint { font-size: 0.72rem; color: var(--muted); margin-top: -0.25rem; }
+        select, input[type="text"], textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 0.65rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            color: var(--text);
+            background: #fafcfe;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            outline: none;
+        }
+        select:focus, input[type="text"]:focus, textarea:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(26,92,120,0.1);
+            background: #fff;
+        }
+        textarea { resize: vertical; min-height: 140px; line-height: 1.6; }
+
+        /* File Input */
+        .file-input-wrap {
+            border: 1.5px dashed var(--border);
+            border-radius: 0.65rem;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+            background: #fafcfe;
+        }
+        .file-input-wrap:hover { border-color: var(--teal); background: var(--teal-light); }
+        .file-input-wrap input { display: none; }
+        .file-icon { color: var(--teal); }
+        .file-text { font-size: 0.82rem; color: var(--muted); }
+        .file-text strong { color: var(--teal); font-weight: 600; }
+        #file-name { font-size: 0.78rem; color: var(--gold); font-weight: 600; margin-top: 0.25rem; }
+
+        /* Divider */
+        .form-divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+        /* Submit Button */
+        .submit-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.9rem 2rem;
+            background: var(--teal);
+            color: #fff;
+            border: none;
+            border-radius: 0.75rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+            box-shadow: 0 4px 16px rgba(26,92,120,0.25);
+        }
+        .submit-btn:hover:not(:disabled) { background: var(--teal-dark); box-shadow: 0 6px 24px rgba(26,92,120,0.35); }
+        .submit-btn:active:not(:disabled) { transform: scale(0.98); }
+        .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+        .submit-wrap { display: flex; justify-content: flex-end; }
+
+        /* Notice */
+        .notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            padding: 0.85rem 1rem;
+            background: var(--gold-light);
+            border: 1px solid rgba(201,138,18,0.25);
+            border-radius: 0.65rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.8rem;
+            color: #7a5000;
+        }
+        .notice .material-symbols-outlined { font-size: 1.1rem; color: var(--gold); flex-shrink: 0; margin-top: 1px; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spin { animation: spin 0.8s linear infinite; display: inline-block; }
+
+        @media (max-width: 1024px) {
+            main { margin-left: 0; }
+            aside { transform: translateX(-100%); }
+            aside.open { transform: translateX(0); }
+            #sidebar-overlay.open { display: block; }
+            .sidebar-close { display: block; }
+            .menu-btn { display: block; }
+        }
+        @media (max-width: 680px) {
+            .content { padding: 1.5rem 1rem; }
+            .form-row { grid-template-columns: 1fr; }
+            .form-body { padding: 1.25rem; }
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(26px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes headerSlide {
+            from { opacity: 0; transform: translateY(-14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes formCardIn {
+            from { opacity: 0; transform: translateY(32px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse-submit {
+            0%, 100% { box-shadow: 0 4px 16px rgba(26,92,120,0.25); }
+            50%      { box-shadow: 0 8px 28px rgba(26,92,120,0.42); }
+        }
+
+        /* Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.5s cubic-bezier(0.22,1,0.36,1),
+                        transform 0.5s cubic-bezier(0.22,1,0.36,1);
+        }
+        .reveal.visible { opacity: 1; transform: none; }
+        .reveal[data-delay="1"] { transition-delay: 0.07s; }
+        .reveal[data-delay="2"] { transition-delay: 0.14s; }
+        .reveal[data-delay="3"] { transition-delay: 0.21s; }
+
+        header { animation: headerSlide 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+        @media (min-width: 1025px) {
+            aside { animation: fadeSlideUp 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+        }
+
+        nav a { transition: background 0.15s, color 0.15s, transform 0.15s; }
+        nav a:hover { transform: translateX(4px); }
+
+        .notice { animation: fadeSlideUp 0.45s 0.15s both; }
+        .form-card { animation: formCardIn 0.55s 0.2s cubic-bezier(0.22,1,0.36,1) both; }
+
+        /* Form group reveal stagger */
+        .form-group, .form-row {
+            transition: opacity 0.4s, transform 0.4s;
+        }
+
+        /* Input focus highlight */
+        select:focus, input[type="text"]:focus, textarea:focus {
+            transform: translateY(-1px);
+        }
+
+        /* File picker hover */
+        .file-input-wrap {
+            transition: border-color 0.2s, background 0.2s, transform 0.18s, box-shadow 0.18s;
+        }
+        .file-input-wrap:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(26,92,120,0.1);
+        }
+
+        /* Submit button */
+        .submit-btn {
+            transition: background 0.15s, transform 0.15s, box-shadow 0.2s;
+        }
+        .submit-btn:not(:disabled):hover {
+            transform: translateY(-3px);
+            animation: pulse-submit 1.8s infinite;
+        }
+        .submit-btn:not(:disabled):active { transform: scale(0.97); }
+
+        /* Page header stagger */
+        .page-header-tag { animation: fadeSlideUp 0.4s 0.05s both; }
+        .page-header h1  { animation: fadeSlideUp 0.4s 0.12s both; }
+        .page-header p   { animation: fadeSlideUp 0.4s 0.19s both; }
+
+        .back-link { transition: color 0.15s, transform 0.15s; }
+        .back-link:hover { transform: translateX(-3px); }
+    </style>
+</head>
+<body>
+
+<div id="sidebar-overlay" onclick="toggleMenu()"></div>
+
+<aside id="sidebar">
+    <div class="sidebar-inner">
+        <div class="sidebar-logo-wrap">
+            <img src="{% static 'images/tetso-logo.png' %}" alt="Tetso College"/>
+            <button class="sidebar-close" onclick="toggleMenu()">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <p class="nav-label">Navigation</p>
+        <nav>
+            <a href="/dashboard/">
+                <span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+            <a href="/registry/">
+                <span class="material-symbols-outlined">list_alt</span>
+                My Grievances
+            </a>
+            <a href="/submit/" class="active">
+                <span class="material-symbols-outlined">edit_note</span>
+                New Submission
+            </a>
+        </nav>
+        <div class="sidebar-bottom">
+            <button class="logout-btn" id="logout-btn">
+                <span class="material-symbols-outlined">logout</span>
+                Sign Out
+            </button>
+        </div>
+    </div>
+</aside>
+
+<main>
+    <header>
+        <div class="header-left">
+            <button class="menu-btn" onclick="toggleMenu()">
+                <span class="material-symbols-outlined" style="font-size:1.5rem;">menu</span>
+            </button>
+            <h1 class="header-title">New Submission</h1>
+        </div>
+        <a href="/registry/" class="back-link">
+            <span class="material-symbols-outlined" style="font-size:1rem;">arrow_back</span>
+            Back to Registry
+        </a>
+    </header>
+
+    <div class="content">
+        <div class="page-header">
+            <p class="page-header-tag">Secure Submission</p>
+            <h1>Lodge a Grievance</h1>
+            <p>Provide detailed, factual information regarding your concern. Your submission will be routed to the appropriate department for review.</p>
+        </div>
+
+        <div class="notice">
+            <span class="material-symbols-outlined">info</span>
+            <span>All submissions are recorded confidentially. Ensure the information provided is accurate and factual.</span>
+        </div>
+
+        <div class="form-card">
+            <div class="form-card-header">
+                <span class="material-symbols-outlined">edit_note</span>
+                <div>
+                    <h2>Grievance Details</h2>
+                    <p>Fields marked with * are required</p>
+                </div>
+            </div>
+            <div class="form-body">
+                <form id="grievance-form">
+                    {% csrf_token %}
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="form-category">Category *</label>
+                            <select id="form-category" required>
+                                <option value="" disabled selected>Select category…</option>
+                                <option value="Academic">Academic &amp; Teaching</option>
+                                <option value="Infrastructure">IT &amp; Infrastructure</option>
+                                <option value="Administration">Administration &amp; Fees</option>
+                                <option value="Disciplinary">Disciplinary / Conduct</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="form-subject">Subject Line *</label>
+                            <input type="text" id="form-subject" placeholder="Briefly state the issue…" required/>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="form-description">Detailed Description *</label>
+                        <p class="form-hint">Provide a clear, objective account of the incident or concern.</p>
+                        <textarea id="form-description" placeholder="Describe the issue in detail, including dates, persons involved, and any prior steps taken…" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Supporting Evidence <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);">(Optional)</span></label>
+                        <label class="file-input-wrap" for="form-image">
+                            <span class="material-symbols-outlined file-icon">attach_file</span>
+                            <div>
+                                <div class="file-text"><strong>Click to attach</strong> an image (PNG, JPG)</div>
+                                <div id="file-name">No file selected</div>
+                            </div>
+                            <input type="file" id="form-image" accept="image/png,image/jpeg"/>
+                        </label>
+                    </div>
+
+                    <hr class="form-divider"/>
+
+                    <div class="submit-wrap">
+                        <button type="submit" class="submit-btn" id="submit-btn">
+                            <span class="material-symbols-outlined">send</span>
+                            Submit to Registry
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    window.toggleMenu = function() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebar-overlay').classList.toggle('open');
+    }
+
+    document.body.style.opacity = '1';
+
+    let attachedImageBase64 = null;
+    const fileInput = document.getElementById('form-image');
+    const fileName  = document.getElementById('file-name');
+
+    fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) { fileName.innerText = 'No file selected'; return; }
+        fileName.innerText = file.name;
+        const reader = new FileReader();
+        reader.onload = (ev) => { attachedImageBase64 = ev.target.result; };
+        reader.readAsDataURL(file);
+    });
+
+    document.getElementById('grievance-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('submit-btn');
+        btn.innerHTML = `<span class="material-symbols-outlined spin">sync</span> Processing…`;
+        btn.disabled = true;
+
+        const payload = {
+            category:       document.getElementById('form-category').value,
+            subject:        document.getElementById('form-subject').value,
+            description:    document.getElementById('form-description').value,
+            attached_image: attachedImageBase64
+        };
+
+        try {
+            const res = await fetch('/api/grievances/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                window.location.href = '/registry/';
+            } else {
+                const err = await res.json();
+                alert('Submission failed:\n' + JSON.stringify(err, null, 2));
+                btn.innerHTML = `<span class="material-symbols-outlined">send</span> Submit to Registry`;
+                btn.disabled = false;
+            }
+        } catch (error) {
+            alert('Network error: ' + error.message);
+            btn.innerHTML = `<span class="material-symbols-outlined">send</span> Submit to Registry`;
+            btn.disabled = false;
+        }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+        const f = document.createElement('form');
+        f.method = 'post'; f.action = '/accounts/logout/';
+        const t = document.createElement('input');
+        t.type = 'hidden'; t.name = 'csrfmiddlewaretoken'; t.value = '{{ csrf_token }}';
+        f.appendChild(t); document.body.appendChild(f); f.submit();
+    });
+</script>
+</body>
+</html>

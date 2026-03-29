@@ -1,0 +1,377 @@
+{% load static %}
+{% load socialaccount %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Tetso College | Student Grievance Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@300&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --teal:       #1a5c78;
+            --teal-dark:  #134559;
+            --teal-light: #e8f3f8;
+            --gold:       #c98a12;
+            --gold-light: #f5edd8;
+            --slate:      #f1f5f9;
+            --text:       #1e293b;
+            --muted:      #64748b;
+            --white:      #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--slate);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(26,92,120,0.07) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(201,138,18,0.06) 0%, transparent 50%);
+        }
+
+        .card {
+            display: flex;
+            width: 100%;
+            max-width: 940px;
+            min-height: 600px;
+            background: var(--white);
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.10), 0 0 0 1px rgba(0,0,0,0.04);
+        }
+
+        /* ── Left Panel ── */
+        .panel-left {
+            width: 44%;
+            background: url('{% static "images/campus-bg.avif" %}') center/cover no-repeat;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 2.5rem;
+        }
+        .panel-left::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(170deg, #134559 0%, #0a2d3d 100%);
+            opacity: 0.92;
+        }
+        .panel-left::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold), #e6a820);
+        }
+        .panel-left > * { position: relative; z-index: 1; }
+
+        .left-college-logo {
+            position: absolute;
+            top: 2rem; left: 2.5rem;
+            z-index: 2;
+            width: 120px;
+            filter: brightness(0) invert(1);
+            opacity: 0.85;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.8rem;
+            background: rgba(201,138,18,0.18);
+            border: 1px solid rgba(201,138,18,0.4);
+            border-radius: 99px;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #f0bb60;
+            width: fit-content;
+            margin-bottom: 1.25rem;
+        }
+        .badge::before {
+            content: '';
+            width: 6px; height: 6px;
+            background: #f0bb60;
+            border-radius: 50%;
+            display: block;
+        }
+
+        .panel-left h1 {
+            font-family: 'EB Garamond', serif;
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.2;
+            margin-bottom: 0.9rem;
+        }
+        .panel-left p.sub {
+            font-size: 0.855rem;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.65;
+            margin-bottom: 2rem;
+        }
+        .access-block {
+            padding: 1rem 1.2rem;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 0.8rem;
+            backdrop-filter: blur(8px);
+        }
+        .access-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: rgba(255,255,255,0.4);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .domain-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.75rem;
+            background: rgba(201,138,18,0.12);
+            border: 1px solid rgba(201,138,18,0.35);
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-family: 'Courier New', monospace;
+            color: #f0bb60;
+        }
+
+        /* ── Right Panel ── */
+        .panel-right {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 2.75rem;
+            background: #fff;
+        }
+        .login-box {
+            width: 100%;
+            max-width: 340px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+        }
+
+        .logo-wrap { margin-bottom: 2rem; }
+        .logo { height: 78px; object-fit: contain; }
+
+        .login-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .login-title h2 {
+            font-family: 'EB Garamond', serif;
+            font-size: 1.6rem;
+            color: var(--teal-dark);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        .login-title p {
+            font-size: 0.82rem;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+        .login-title p strong { color: var(--teal); }
+
+        /* Google Button */
+        .google-btn-wrap {
+            width: 100%;
+            margin-bottom: 1.25rem;
+        }
+        .google-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 0.85rem 1.4rem;
+            background: #fff;
+            border: 1.5px solid #dde3ec;
+            border-radius: 0.7rem;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+            transition: border-color 0.18s, box-shadow 0.18s, background 0.14s;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+        .google-btn:hover {
+            border-color: var(--teal);
+            box-shadow: 0 4px 18px rgba(26,92,120,0.12);
+            background: var(--teal-light);
+        }
+        .google-btn:active { transform: scale(0.985); }
+        .google-btn img { width: 22px; height: 22px; object-fit: contain; }
+
+        /* Error box */
+        .error-box {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            border-radius: 0.6rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #be123c;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .error-box.hidden { display: none; }
+        .error-box .material-symbols-outlined { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+        .divider {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #cbd5e1;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1; height: 1px; background: #e5eaf0;
+        }
+
+        .footer-note {
+            font-size: 0.73rem;
+            color: #94a3b8;
+            text-align: center;
+        }
+        .footer-note a {
+            color: var(--teal);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* Gold accent strip at bottom of right panel */
+        .right-strip {
+            position: absolute;
+            bottom: 0; right: 0;
+            width: 56%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--gold));
+        }
+
+        @media (max-width: 680px) {
+            .panel-left { display: none; }
+            .card { border-radius: 1.25rem; min-height: unset; }
+            .panel-right { padding: 2.5rem 1.75rem; }
+        }
+
+        /* ── Animations ── */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(28px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.94); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        .card {
+            animation: scaleIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .panel-left .badge    { animation: fadeSlideUp 0.5s 0.15s both; }
+        .panel-left h1        { animation: fadeSlideUp 0.5s 0.25s both; }
+        .panel-left p.sub     { animation: fadeSlideUp 0.5s 0.35s both; }
+        .access-block         { animation: fadeSlideUp 0.5s 0.45s both; }
+        .logo-wrap            { animation: fadeSlideUp 0.45s 0.2s both; }
+        .login-title          { animation: fadeSlideUp 0.45s 0.3s both; }
+        .google-btn-wrap      { animation: fadeSlideUp 0.45s 0.4s both; }
+        .divider              { animation: fadeSlideUp 0.45s 0.5s both; }
+        .footer-note          { animation: fadeSlideUp 0.45s 0.58s both; }
+
+        .google-btn {
+            transition: border-color 0.18s, box-shadow 0.18s, background 0.14s, transform 0.14s;
+        }
+        .google-btn:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+<main class="card" style="position:relative;">
+    <!-- Left decorative panel -->
+    <section class="panel-left">
+        <img src="{% static 'images/tetso-logo.png' %}" alt="Tetso College" class="left-college-logo" />
+        <span class="badge">Grievance Portal</span>
+        <h1>Institutional Access Gateway</h1>
+        <p class="sub">Official channel for student advocacy, transparency, and institutional accountability at Tetso College.</p>
+        <div class="access-block">
+            <p class="access-label">Authorized Domain</p>
+            <span class="domain-pill">
+                <span class="material-symbols-outlined" style="font-size:0.85rem;">shield</span>
+                @tetsocollege.edu.in
+            </span>
+        </div>
+    </section>
+
+    <!-- Login panel -->
+    <section class="panel-right">
+        <div class="login-box">
+            <div class="logo-wrap">
+                <img src="{% static 'images/tetso-logo.png' %}" alt="Tetso College Logo" class="logo"/>
+            </div>
+
+            <div class="login-title">
+                <h2>Student Sign In</h2>
+                <p>Use your <strong>@tetsocollege.edu.in</strong> Google account to access the portal.</p>
+            </div>
+
+            {% if messages %}
+            <div class="error-box">
+                <span class="material-symbols-outlined">error</span>
+                <span>
+                    {% for message in messages %}{{ message }}<br>{% endfor %}
+                </span>
+            </div>
+            {% endif %}
+
+            <div class="google-btn-wrap">
+                <form action="{% provider_login_url 'google' %}" method="post" style="width: 100%;">
+                    {% csrf_token %}
+                    <button type="submit" class="google-btn">
+                        <img src="{% static 'images/google-logo.webp' %}" alt="Google"/>
+                        <span>Continue with Google</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="divider">Institutional accounts only</div>
+
+            <p class="footer-note">
+                Having trouble? Contact <a href="mailto:it@tetsocollege.edu.in">IT Support</a>
+            </p>
+        </div>
+    </section>
+    <div class="right-strip"></div>
+</main>
+
+</body>
+</html>

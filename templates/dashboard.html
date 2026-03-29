@@ -1,0 +1,829 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Tetso College | Student Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@300&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --teal:       #1a5c78;
+            --teal-dark:  #134559;
+            --teal-light: #e8f3f8;
+            --teal-mid:   #2a7a9e;
+            --gold:       #c98a12;
+            --gold-light: #fdf3e0;
+            --slate-bg:   #f4f7fa;
+            --border:     #e3eaf2;
+            --text:       #1e293b;
+            --muted:      #64748b;
+            --white:      #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--slate-bg);
+            color: var(--text);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        /* ─── Sidebar ─── */
+        #sidebar-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+            z-index: 45; display: none;
+        }
+        aside {
+            width: 240px;
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--teal-dark);
+            z-index: 50;
+            transition: transform 0.3s ease;
+            overflow: hidden;
+        }
+        /* Gold top accent */
+        aside::before {
+            content: '';
+            display: block;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), #e6a820, var(--gold));
+            flex-shrink: 0;
+        }
+        .sidebar-inner {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            padding: 1.5rem 1rem;
+            overflow-y: auto;
+        }
+        .sidebar-logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0 0.5rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 1.25rem;
+        }
+        .sidebar-logo-wrap img {
+            height: 40px;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+            opacity: 0.9;
+        }
+        .sidebar-close {
+            display: none;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.6);
+            cursor: pointer;
+            margin-left: auto;
+        }
+        nav { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+        .nav-label {
+            font-size: 0.58rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: rgba(255,255,255,0.35);
+            font-weight: 700;
+            padding: 0.5rem 0.75rem;
+            margin-top: 0.25rem;
+        }
+        nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.7rem 0.85rem;
+            border-radius: 0.55rem;
+            text-decoration: none;
+            font-size: 0.855rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.65);
+            transition: all 0.15s;
+        }
+        nav a .material-symbols-outlined { font-size: 1.2rem; }
+        nav a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        nav a.active {
+            background: rgba(201,138,18,0.2);
+            color: #f0c96a;
+            border-left: 3px solid var(--gold);
+        }
+        nav a.active .material-symbols-outlined { color: #f0c96a; }
+        .sidebar-bottom {
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: auto;
+        }
+        .logout-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.7rem 0.85rem;
+            border-radius: 0.55rem;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.5);
+            font-size: 0.855rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: left;
+        }
+        .logout-btn:hover { background: rgba(239,68,68,0.12); color: #fca5a5; }
+        .logout-btn .material-symbols-outlined { font-size: 1.2rem; }
+
+        /* ─── Main Layout ─── */
+        main { margin-left: 240px; min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* ─── Top Header ─── */
+        header {
+            position: sticky; top: 0; z-index: 30;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.85rem 2rem;
+            box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+        }
+        .header-left { display: flex; align-items: center; gap: 0.75rem; }
+        .menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--teal);
+            cursor: pointer;
+            padding: 0.3rem;
+        }
+        .header-title {
+            font-family: 'EB Garamond', serif;
+            font-size: 1.2rem;
+            color: var(--teal-dark);
+            font-weight: 700;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--teal-light);
+            padding: 0.4rem 0.75rem 0.4rem 0.4rem;
+            border-radius: 99px;
+            border: 1px solid rgba(26,92,120,0.15);
+        }
+        .user-avatar-ring {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: var(--teal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            border: 2px solid rgba(255,255,255,0.6);
+        }
+        .user-avatar-ring img { width: 100%; height: 100%; object-fit: cover; }
+        .user-info { display: flex; flex-direction: column; }
+        .user-name { font-size: 0.8rem; font-weight: 700; color: var(--teal-dark); line-height: 1.2; }
+        .user-role { font-size: 0.65rem; color: var(--gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+
+        /* ─── Content ─── */
+        .content { padding: 2.5rem 2rem; flex: 1; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+        /* ─── Welcome Banner ─── */
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 100%);
+            border-radius: 1.25rem;
+            padding: 2rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            top: -30px; right: -30px;
+            width: 220px; height: 220px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.04);
+        }
+        .welcome-banner::after {
+            content: '';
+            position: absolute;
+            bottom: -50px; right: 100px;
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            background: rgba(201,138,18,0.08);
+        }
+        .welcome-banner .gold-line {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), #e6a820, transparent);
+        }
+        .wb-text { position: relative; z-index: 1; }
+        .wb-text h2 {
+            font-family: 'EB Garamond', serif;
+            font-size: 1.85rem;
+            color: #fff;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+        }
+        .wb-text p { font-size: 0.875rem; color: rgba(255,255,255,0.65); }
+        .wb-badge {
+            position: relative; z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(201,138,18,0.18);
+            border: 1px solid rgba(201,138,18,0.4);
+            border-radius: 99px;
+            color: #f0c96a;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* ─── Stats Row ─── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.4rem 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: box-shadow 0.2s;
+        }
+        .stat-card:hover { box-shadow: 0 6px 24px rgba(26,92,120,0.08); }
+        .stat-icon {
+            width: 46px; height: 46px;
+            border-radius: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .stat-icon .material-symbols-outlined { font-size: 1.4rem; }
+        .stat-icon.teal { background: var(--teal-light); color: var(--teal); }
+        .stat-icon.gold { background: var(--gold-light); color: var(--gold); }
+        .stat-icon.green { background: #f0fdf4; color: #16a34a; }
+        .stat-val { font-size: 1.5rem; font-weight: 700; color: var(--teal-dark); line-height: 1; margin-bottom: 0.2rem; }
+        .stat-lbl { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+
+        /* ─── Grid ─── */
+        .grid-2 { display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; }
+
+        /* ─── Card ─── */
+        .panel {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 1.1rem;
+            overflow: hidden;
+        }
+        .panel-header {
+            padding: 1.25rem 1.75rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .panel-header h3 {
+            font-family: 'EB Garamond', serif;
+            font-size: 1.2rem;
+            color: var(--teal-dark);
+            font-weight: 700;
+        }
+        .panel-header a {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--gold);
+            text-decoration: none;
+        }
+        .panel-header a:hover { text-decoration: underline; }
+        .panel-body { padding: 1.5rem 1.75rem; }
+
+        /* Grievance Items */
+        .griev-item {
+            padding: 1.1rem 1.25rem;
+            border-radius: 0.75rem;
+            background: var(--slate-bg);
+            border: 1px solid var(--border);
+            margin-bottom: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            transition: border-color 0.15s;
+        }
+        .griev-item:last-child { margin-bottom: 0; }
+        .griev-item:hover { border-color: var(--teal-mid); }
+        .griev-ticket {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        .griev-subject {
+            font-family: 'EB Garamond', serif;
+            font-size: 1.05rem;
+            color: var(--teal-dark);
+            font-weight: 700;
+        }
+        .status-pill {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 0.28rem 0.7rem;
+            border-radius: 99px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .status-pending  { background: #fff7ed; color: #c2410c; }
+        .status-progress { background: #eff6ff; color: #1d4ed8; }
+        .status-resolved { background: #f0fdf4; color: #15803d; }
+
+        /* ─── Metric Panel ─── */
+        .metric-panel {
+            background: linear-gradient(160deg, var(--teal-dark) 0%, #0e3d52 100%);
+            border-radius: 1.1rem;
+            padding: 1.75rem;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+        .metric-panel::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), #e6a820);
+        }
+        .metric-panel-deco {
+            position: absolute;
+            top: -40px; right: -40px;
+            width: 180px; height: 180px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.03);
+        }
+        .metric-inner { position: relative; z-index: 1; }
+        .metric-icon { color: #f0c96a; font-size: 2rem; margin-bottom: 1rem; }
+        .metric-title {
+            font-family: 'EB Garamond', serif;
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #f0c96a;
+            margin-bottom: 0.5rem;
+        }
+        .metric-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        .metric-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), #e6a820);
+            border-radius: 99px;
+            width: 0%;
+            transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+        }
+        .quick-actions { display: flex; flex-direction: column; gap: 0.6rem; }
+        .quick-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.75rem 1rem;
+            border-radius: 0.6rem;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: all 0.15s;
+        }
+        .quick-btn.primary {
+            background: rgba(201,138,18,0.2);
+            color: #f0c96a;
+            border: 1px solid rgba(201,138,18,0.3);
+        }
+        .quick-btn.primary:hover { background: rgba(201,138,18,0.3); }
+        .quick-btn.outline {
+            background: rgba(255,255,255,0.06);
+            color: rgba(255,255,255,0.7);
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        .quick-btn.outline:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .quick-btn .material-symbols-outlined { font-size: 1.1rem; }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 1024px) {
+            main { margin-left: 0; }
+            aside { transform: translateX(-100%); }
+            aside.open { transform: translateX(0); }
+            #sidebar-overlay.open { display: block; }
+            .sidebar-close { display: block; }
+            .menu-btn { display: block; }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 680px) {
+            .stats-row { grid-template-columns: 1fr; }
+            .content { padding: 1.5rem 1rem; }
+            .welcome-banner { padding: 1.5rem; }
+            .wb-badge { display: none; }
+        }
+
+        /* ─── ANIMATIONS ─── */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(32px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeSlideRight {
+            from { opacity: 0; transform: translateX(-24px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes shimmer {
+            0%   { background-position: -400px 0; }
+            100% { background-position: 400px 0; }
+        }
+        @keyframes pulse-gold {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(201,138,18,0.3); }
+            50%      { box-shadow: 0 0 0 8px rgba(201,138,18,0); }
+        }
+        @keyframes headerSlide {
+            from { opacity: 0; transform: translateY(-16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes sidebarSlide {
+            from { transform: translateX(-100%); opacity:0; }
+            to   { transform: translateX(0); opacity:1; }
+        }
+
+        /* Reveal utility — applied by IntersectionObserver */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.55s cubic-bezier(0.22,1,0.36,1),
+                        transform 0.55s cubic-bezier(0.22,1,0.36,1);
+        }
+        .reveal.visible { opacity: 1; transform: none; }
+
+        /* Stagger delays via CSS custom prop */
+        .reveal[data-delay="1"] { transition-delay: 0.08s; }
+        .reveal[data-delay="2"] { transition-delay: 0.16s; }
+        .reveal[data-delay="3"] { transition-delay: 0.24s; }
+        .reveal[data-delay="4"] { transition-delay: 0.32s; }
+        .reveal[data-delay="5"] { transition-delay: 0.40s; }
+
+        /* Header entry */
+        header { animation: headerSlide 0.45s cubic-bezier(0.22,1,0.36,1) both; }
+
+        /* Sidebar entry (desktop) */
+        @media (min-width: 1025px) {
+            aside { animation: sidebarSlide 0.45s cubic-bezier(0.22,1,0.36,1) both; }
+        }
+
+        /* Nav link hover micro-animation */
+        nav a {
+            transition: background 0.15s, color 0.15s, transform 0.15s, padding-left 0.15s;
+        }
+        nav a:hover { transform: translateX(4px); }
+
+        /* Stat card hover lift */
+        .stat-card {
+            transition: box-shadow 0.22s, transform 0.22s;
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 36px rgba(26,92,120,0.12);
+        }
+
+        /* Grievance item hover */
+        .griev-item {
+            transition: border-color 0.18s, transform 0.18s, box-shadow 0.18s;
+        }
+        .griev-item:hover {
+            transform: translateX(4px);
+            box-shadow: 2px 4px 16px rgba(26,92,120,0.07);
+        }
+
+        /* Quick buttons hover */
+        .quick-btn {
+            transition: all 0.18s;
+        }
+        .quick-btn:hover { transform: translateY(-2px); }
+
+        /* Logout button pulse on hover */
+        .logout-btn:hover .material-symbols-outlined {
+            animation: none;
+        }
+
+        /* Submit btn new submission pulse */
+        .wb-badge { animation: pulse-gold 2.5s infinite 1.5s; }
+
+        /* Shimmer skeleton while loading */
+        .loading-shimmer {
+            background: linear-gradient(90deg, #f0f4f8 25%, #e2eaf2 50%, #f0f4f8 75%);
+            background-size: 800px 100%;
+            animation: shimmer 1.4s infinite;
+            border-radius: 0.5rem;
+            height: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div id="sidebar-overlay" onclick="toggleMenu()"></div>
+
+<aside id="sidebar">
+    <div class="sidebar-inner">
+        <div class="sidebar-logo-wrap">
+            <img src="{% static 'images/tetso-logo.png' %}" alt="Tetso College"/>
+            <button class="sidebar-close" onclick="toggleMenu()">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <p class="nav-label">Navigation</p>
+        <nav>
+            <a href="/dashboard/" class="active">
+                <span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+            <a href="/registry/">
+                <span class="material-symbols-outlined">list_alt</span>
+                My Grievances
+            </a>
+            <a href="/submit/">
+                <span class="material-symbols-outlined">edit_note</span>
+                New Submission
+            </a>
+        </nav>
+        <div class="sidebar-bottom">
+            <button class="logout-btn" id="logout-btn">
+                <span class="material-symbols-outlined">logout</span>
+                Sign Out
+            </button>
+        </div>
+    </div>
+</aside>
+
+<main>
+    <header>
+        <div class="header-left">
+            <button class="menu-btn" onclick="toggleMenu()">
+                <span class="material-symbols-outlined" style="font-size:1.5rem;">menu</span>
+            </button>
+            <h1 class="header-title">Grievance Portal</h1>
+        </div>
+        <div class="header-right">
+            <div class="user-avatar-ring">
+                <img id="user-avatar" src="" alt="Profile" style="display:none;">
+                <span id="user-initial">?</span>
+            </div>
+            <div class="user-info">
+                <span id="nav-user-name" class="user-name">Loading…</span>
+                <span class="user-role">Verified Student</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="content">
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+            <div class="wb-text">
+                <h2 id="welcome-text">Welcome back.</h2>
+                <p>Track your submissions and manage grievances from your dashboard.</p>
+            </div>
+            <span class="wb-badge">
+                <span class="material-symbols-outlined" style="font-size:1rem;">verified</span>
+                Active Student
+            </span>
+            <div class="gold-line"></div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon teal">
+                    <span class="material-symbols-outlined">folder_open</span>
+                </div>
+                <div>
+                    <div class="stat-val" id="stat-total">-</div>
+                    <div class="stat-lbl">Total Grievances</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon gold">
+                    <span class="material-symbols-outlined">pending</span>
+                </div>
+                <div>
+                    <div class="stat-val" id="stat-pending">-</div>
+                    <div class="stat-lbl">Pending Review</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <span class="material-symbols-outlined">check_circle</span>
+                </div>
+                <div>
+                    <div class="stat-val" id="stat-resolved">-</div>
+                    <div class="stat-lbl">Resolved</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="grid-2">
+            <!-- Recent Grievances -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Recent Submissions</h3>
+                    <a href="/registry/">View All &rarr;</a>
+                </div>
+                <div class="panel-body" id="active-list">
+                    <p style="font-size:0.85rem;color:#94a3b8;font-style:italic;">Loading grievances…</p>
+                </div>
+            </div>
+
+            <!-- Metric + Quick Actions -->
+            <div>
+                <div class="metric-panel" style="margin-bottom:1.25rem;">
+                    <div class="metric-panel-deco"></div>
+                    <div class="metric-inner">
+                        <div class="metric-icon material-symbols-outlined">analytics</div>
+                        <div class="metric-title">Resolution Rate</div>
+                        <div class="metric-row">
+                            <span>Success Rate</span>
+                            <span id="metric-text">0%</span>
+                        </div>
+                        <div class="metric-bar-bg">
+                            <div class="metric-bar-fill" id="metric-bar"></div>
+                        </div>
+                        <div class="quick-actions">
+                            <a href="/submit/" class="quick-btn primary">
+                                <span class="material-symbols-outlined">add_circle</span>
+                                Lodge a Grievance
+                            </a>
+                            <a href="/registry/" class="quick-btn outline">
+                                <span class="material-symbols-outlined">list_alt</span>
+                                View All Records
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    window.toggleMenu = function() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebar-overlay').classList.toggle('open');
+    }
+
+    const userFirstName = "{{ user.first_name|default:user.username }}";
+    const userFullName  = "{{ user.first_name }} {{ user.last_name }}".trim() || userFirstName;
+    const avatarUrl     = "{% if user.socialaccount_set.all %}{{ user.socialaccount_set.all.0.get_avatar_url }}{% endif %}";
+
+    document.getElementById('welcome-text').innerText = `Welcome back, ${userFirstName}.`;
+    document.getElementById('nav-user-name').innerText = userFullName;
+
+    const avatarImg    = document.getElementById('user-avatar');
+    const userInitial  = document.getElementById('user-initial');
+    if (avatarUrl) {
+        avatarImg.src = avatarUrl;
+        avatarImg.style.display = 'block';
+        userInitial.style.display = 'none';
+    } else {
+        userInitial.innerText = userFirstName.charAt(0).toUpperCase();
+    }
+
+    document.body.style.opacity = '1';
+
+    /* ── Intersection Observer for scroll reveals ── */
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    function observeAll() {
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    /* ── Animated counter ── */
+    function animateCount(el, target, duration = 900) {
+        const start = performance.now();
+        function step(now) {
+            const progress = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            el.innerText = Math.round(eased * target);
+            if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+    }
+
+    async function loadGrievances() {
+        try {
+            const res = await fetch('/api/grievances/');
+            if (!res.ok) return;
+            const data = await res.json();
+
+            const total    = data.length;
+            const pending  = data.filter(g => g.status !== 'Resolved').length;
+            const resolved = data.filter(g => g.status === 'Resolved').length;
+            const metric   = total === 0 ? 0 : Math.round((resolved / total) * 100);
+
+            /* Animated counters */
+            animateCount(document.getElementById('stat-total'),    total);
+            animateCount(document.getElementById('stat-pending'),  pending);
+            animateCount(document.getElementById('stat-resolved'), resolved);
+
+            document.getElementById('metric-text').innerText   = metric + '%';
+            setTimeout(() => { document.getElementById('metric-bar').style.width = metric + '%'; }, 500);
+
+            const listEl = document.getElementById('active-list');
+            if (total === 0) {
+                listEl.innerHTML = `<p style="font-size:0.85rem;color:#94a3b8;font-style:italic;">No grievances filed yet. <a href="/submit/" style="color:var(--teal);font-weight:600;">Lodge one now →</a></p>`;
+            } else {
+                listEl.innerHTML = data.slice(0, 3).map((g, i) => {
+                    const sc = g.status === 'Resolved' ? 'status-resolved' : g.status === 'In Progress' ? 'status-progress' : 'status-pending';
+                    return `<div class="griev-item reveal" data-delay="${i+1}">
+                        <div>
+                            <div class="griev-ticket">${g.ticket_id}</div>
+                            <div class="griev-subject">${g.subject}</div>
+                            <div style="font-size:0.75rem;color:var(--muted);margin-top:0.2rem;">${g.category}</div>
+                        </div>
+                        <span class="status-pill ${sc}">${g.status}</span>
+                    </div>`;
+                }).join('');
+            }
+
+            /* Observe newly added items */
+            observeAll();
+        } catch (e) { console.error(e); }
+    }
+
+    loadGrievances();
+
+    /* Mark stat cards + panels as reveal targets */
+    document.querySelectorAll('.stat-card, .panel, .metric-panel').forEach((el, i) => {
+        el.classList.add('reveal');
+        el.dataset.delay = i + 1;
+    });
+    document.querySelector('.welcome-banner').classList.add('reveal');
+
+    observeAll();
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+        const f = document.createElement('form');
+        f.method = 'post';
+        f.action = '/accounts/logout/';
+        const t = document.createElement('input');
+        t.type  = 'hidden';
+        t.name  = 'csrfmiddlewaretoken';
+        t.value = '{{ csrf_token }}';
+        f.appendChild(t);
+        document.body.appendChild(f);
+        f.submit();
+    });
+</script>
+</body>
+</html>

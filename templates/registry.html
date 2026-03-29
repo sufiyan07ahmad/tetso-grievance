@@ -1,0 +1,380 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Tetso College | Grievance Registry</title>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@300&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --teal: #1a5c78; --teal-dark: #134559; --teal-light: #e8f3f8;
+            --gold: #c98a12; --gold-light: #fdf3e0;
+            --slate-bg: #f4f7fa; --border: #e3eaf2;
+            --text: #1e293b; --muted: #64748b; --white: #ffffff;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--slate-bg); color: var(--text); opacity: 0; transition: opacity 0.4s ease; }
+        body.modal-open { overflow: hidden; }
+
+        #sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 45; display: none; }
+        aside {
+            width: 240px; height: 100vh; position: fixed; left: 0; top: 0;
+            display: flex; flex-direction: column;
+            background: var(--teal-dark); z-index: 50;
+            transition: transform 0.3s ease; overflow: hidden;
+        }
+        aside::before { content: ''; display: block; height: 3px; background: linear-gradient(90deg, var(--gold), #e6a820, var(--gold)); flex-shrink: 0; }
+        .sidebar-inner { display: flex; flex-direction: column; flex: 1; padding: 1.5rem 1rem; overflow-y: auto; }
+        .sidebar-logo-wrap { display: flex; align-items: center; gap: 0.75rem; padding: 0 0.5rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 1.25rem; }
+        .sidebar-logo-wrap img { height: 40px; object-fit: contain; filter: brightness(0) invert(1); opacity: 0.9; }
+        .sidebar-close { display: none; background: none; border: none; color: rgba(255,255,255,0.6); cursor: pointer; margin-left: auto; }
+        nav { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+        .nav-label { font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.14em; color: rgba(255,255,255,0.35); font-weight: 700; padding: 0.5rem 0.75rem; }
+        nav a { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.85rem; border-radius: 0.55rem; text-decoration: none; font-size: 0.855rem; font-weight: 500; color: rgba(255,255,255,0.65); transition: all 0.15s; }
+        nav a .material-symbols-outlined { font-size: 1.2rem; }
+        nav a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        nav a.active { background: rgba(201,138,18,0.2); color: #f0c96a; border-left: 3px solid var(--gold); }
+        .sidebar-bottom { padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); margin-top: auto; }
+        .logout-btn { width: 100%; display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.85rem; border-radius: 0.55rem; background: none; border: none; color: rgba(255,255,255,0.5); font-size: 0.855rem; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+        .logout-btn:hover { background: rgba(239,68,68,0.12); color: #fca5a5; }
+
+        main { margin-left: 240px; min-height: 100vh; display: flex; flex-direction: column; }
+        header { position: sticky; top: 0; z-index: 30; background: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 2rem; box-shadow: 0 1px 8px rgba(0,0,0,0.05); }
+        .header-left { display: flex; align-items: center; gap: 0.75rem; }
+        .menu-btn { display: none; background: none; border: none; color: var(--teal); cursor: pointer; }
+        .header-title { font-family: 'EB Garamond', serif; font-size: 1.2rem; color: var(--teal-dark); font-weight: 700; }
+        .header-right { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--muted); }
+        .hdr-new-btn { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1.1rem; background: var(--teal); color: #fff; border-radius: 0.6rem; text-decoration: none; font-size: 0.82rem; font-weight: 600; transition: background 0.15s; }
+        .hdr-new-btn:hover { background: var(--teal-dark); }
+        .hdr-new-btn .material-symbols-outlined { font-size: 1rem; }
+
+        .content { padding: 2.5rem 2rem; flex: 1; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+        /* Page Header */
+        .page-header { margin-bottom: 1.75rem; }
+        .page-header-tag { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; color: var(--gold); margin-bottom: 0.4rem; }
+        .page-header h1 { font-family: 'EB Garamond', serif; font-size: 2rem; color: var(--teal-dark); font-weight: 700; }
+        .page-header p { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+
+        /* Table Panel */
+        .panel { background: var(--white); border: 1px solid var(--border); border-radius: 1.1rem; overflow: hidden; }
+        .panel-toolbar { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+        .result-count { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+        table { width: 100%; border-collapse: collapse; min-width: 700px; }
+        thead tr { background: #f8fafc; }
+        thead th { padding: 0.9rem 1.5rem; text-align: left; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--border); }
+        tbody tr { cursor: pointer; transition: background 0.13s; border-bottom: 1px solid var(--border); }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: var(--teal-light); }
+        td { padding: 1rem 1.5rem; font-size: 0.875rem; vertical-align: middle; }
+        td.ticket { font-weight: 700; color: var(--teal); font-size: 0.8rem; letter-spacing: 0.03em; }
+        td.subject-cell .subj { font-weight: 600; color: var(--text); }
+        td.subject-cell .cat  { font-size: 0.7rem; color: var(--muted); margin-top: 0.1rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        td.date-cell { font-size: 0.8rem; color: var(--muted); }
+        .status-pill { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.28rem 0.75rem; border-radius: 99px; }
+        .status-pending  { background: #fff7ed; color: #c2410c; }
+        .status-progress { background: #eff6ff; color: #1d4ed8; }
+        .status-resolved { background: #f0fdf4; color: #15803d; }
+        .overflow-x { overflow-x: auto; }
+        .empty-state { padding: 4rem; text-align: center; }
+        .empty-state .material-symbols-outlined { font-size: 3rem; color: #cbd5e1; display: block; margin-bottom: 0.75rem; }
+        .empty-state p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
+        .empty-state a { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.6rem 1.25rem; background: var(--teal); color: #fff; border-radius: 0.6rem; font-size: 0.82rem; font-weight: 600; text-decoration: none; }
+
+        /* ─── Modal ─── */
+        .modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(15,30,40,0.65); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 1rem; }
+        .modal-backdrop.open { display: flex; }
+        .modal { background: var(--white); border-radius: 1.25rem; width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; padding: 2rem; position: relative; }
+        .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; }
+        .modal-close { background: #f1f5f9; border: none; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); flex-shrink: 0; transition: background 0.15s; }
+        .modal-close:hover { background: #e2e8f0; }
+        .modal-ticket { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; margin-bottom: 0.35rem; }
+        .modal-subject { font-family: 'EB Garamond', serif; font-size: 1.5rem; color: var(--teal-dark); font-weight: 700; padding-right: 0.5rem; }
+        .modal-pills { display: flex; gap: 0.6rem; margin: 1rem 0 1.5rem; flex-wrap: wrap; }
+        .modal-section-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; margin-bottom: 0.55rem; }
+        .modal-description { font-size: 0.9rem; color: var(--text); line-height: 1.75; white-space: pre-wrap; }
+        .modal-divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+        .modal-img { width: 100%; border-radius: 0.75rem; border: 1px solid var(--border); margin-top: 0.5rem; }
+
+        @media (max-width: 1024px) {
+            main { margin-left: 0; }
+            aside { transform: translateX(-100%); }
+            aside.open { transform: translateX(0); }
+            #sidebar-overlay.open { display: block; }
+            .sidebar-close { display: block; }
+            .menu-btn { display: block; }
+        }
+        @media (max-width: 680px) {
+            .content { padding: 1.5rem 1rem; }
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes headerSlide {
+            from { opacity: 0; transform: translateY(-14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.94) translateY(16px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes rowFade {
+            from { opacity: 0; transform: translateX(-12px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.5s cubic-bezier(0.22,1,0.36,1),
+                        transform 0.5s cubic-bezier(0.22,1,0.36,1);
+        }
+        .reveal.visible { opacity: 1; transform: none; }
+        .reveal[data-delay="1"] { transition-delay: 0.06s; }
+        .reveal[data-delay="2"] { transition-delay: 0.12s; }
+        .reveal[data-delay="3"] { transition-delay: 0.18s; }
+
+        header { animation: headerSlide 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+        @media (min-width: 1025px) {
+            aside { animation: fadeSlideUp 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+        }
+
+        nav a { transition: background 0.15s, color 0.15s, transform 0.15s; }
+        nav a:hover { transform: translateX(4px); }
+
+        /* Staggered table row animation */
+        tbody tr { animation: rowFade 0.4s both; }
+        tbody tr:nth-child(1)  { animation-delay: 0.04s; }
+        tbody tr:nth-child(2)  { animation-delay: 0.08s; }
+        tbody tr:nth-child(3)  { animation-delay: 0.12s; }
+        tbody tr:nth-child(4)  { animation-delay: 0.16s; }
+        tbody tr:nth-child(5)  { animation-delay: 0.20s; }
+        tbody tr:nth-child(6)  { animation-delay: 0.24s; }
+        tbody tr:nth-child(7)  { animation-delay: 0.28s; }
+        tbody tr:nth-child(8)  { animation-delay: 0.32s; }
+        tbody tr:nth-child(9)  { animation-delay: 0.36s; }
+        tbody tr:nth-child(10) { animation-delay: 0.40s; }
+
+        tbody tr:hover { transition: background 0.15s; }
+
+        /* Modal pop animation */
+        .modal-backdrop.open .modal {
+            animation: modalPop 0.35s cubic-bezier(0.22,1,0.36,1) both;
+        }
+        .modal-backdrop {
+            transition: opacity 0.25s;
+        }
+
+        /* Panel hover */
+        .panel { transition: box-shadow 0.22s; }
+        .hdr-new-btn { transition: background 0.15s, transform 0.15s, box-shadow 0.15s; }
+        .hdr-new-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(26,92,120,0.22); }
+    </style>
+</head>
+<body>
+
+<div id="sidebar-overlay" onclick="toggleMenu()"></div>
+
+<aside id="sidebar">
+    <div class="sidebar-inner">
+        <div class="sidebar-logo-wrap">
+            <img src="{% static 'images/tetso-logo.png' %}" alt="Tetso College"/>
+            <button class="sidebar-close" onclick="toggleMenu()">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <p class="nav-label">Navigation</p>
+        <nav>
+            <a href="/dashboard/">
+                <span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+            <a href="/registry/" class="active">
+                <span class="material-symbols-outlined">list_alt</span>
+                My Grievances
+            </a>
+            <a href="/submit/">
+                <span class="material-symbols-outlined">edit_note</span>
+                New Submission
+            </a>
+        </nav>
+        <div class="sidebar-bottom">
+            <button class="logout-btn" id="logout-btn">
+                <span class="material-symbols-outlined">logout</span>
+                Sign Out
+            </button>
+        </div>
+    </div>
+</aside>
+
+<main>
+    <header>
+        <div class="header-left">
+            <button class="menu-btn" onclick="toggleMenu()">
+                <span class="material-symbols-outlined" style="font-size:1.5rem;">menu</span>
+            </button>
+            <h1 class="header-title">Grievance Registry</h1>
+        </div>
+        <div class="header-right">
+            <a href="/submit/" class="hdr-new-btn">
+                <span class="material-symbols-outlined">add</span>
+                New Grievance
+            </a>
+        </div>
+    </header>
+
+    <div class="content">
+        <div class="page-header">
+            <p class="page-header-tag">Official Ledger</p>
+            <h1>My Grievances</h1>
+            <p>A complete record of all your submissions and their current status.</p>
+        </div>
+
+        <div class="panel">
+            <div class="panel-toolbar">
+                <span class="result-count" id="result-count">Loading records…</span>
+            </div>
+            <div class="overflow-x">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Case ID</th>
+                            <th>Subject &amp; Category</th>
+                            <th>Date Filed</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="registry-body">
+                        <tr><td colspan="4" style="padding:2rem;text-align:center;color:var(--muted);">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Detail Modal -->
+<div class="modal-backdrop" id="modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <div class="modal-ticket" id="modal-ticket"></div>
+                <div class="modal-subject" id="modal-subject"></div>
+            </div>
+            <button class="modal-close" onclick="closeModal()">
+                <span class="material-symbols-outlined" style="font-size:1.1rem;">close</span>
+            </button>
+        </div>
+        <div class="modal-pills" id="modal-pills"></div>
+        <p class="modal-section-label">Description</p>
+        <p class="modal-description" id="modal-description"></p>
+        <div id="modal-evidence" style="display:none;">
+            <hr class="modal-divider"/>
+            <p class="modal-section-label">Attached Evidence</p>
+            <img id="modal-img" src="" class="modal-img" alt="Evidence"/>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.allGrievances = [];
+
+    window.toggleMenu = function() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebar-overlay').classList.toggle('open');
+    }
+
+    /* Scroll reveal observer */
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    function statusClass(s) {
+        return s === 'Resolved' ? 'status-resolved' : s === 'In Progress' ? 'status-progress' : 'status-pending';
+    }
+
+    window.openModal = function(id) {
+        const g = window.allGrievances.find(x => x.ticket_id === id);
+        if (!g) return;
+        document.getElementById('modal-ticket').innerText = g.ticket_id;
+        document.getElementById('modal-subject').innerText = g.subject;
+        document.getElementById('modal-description').innerText = g.description;
+        document.getElementById('modal-pills').innerHTML =
+            `<span class="status-pill ${statusClass(g.status)}">${g.status}</span>
+             <span class="status-pill" style="background:var(--gold-light);color:var(--gold);">${g.category}</span>`;
+        if (g.attached_image) {
+            document.getElementById('modal-img').src = g.attached_image;
+            document.getElementById('modal-evidence').style.display = 'block';
+        } else {
+            document.getElementById('modal-evidence').style.display = 'none';
+        }
+        document.getElementById('modal').classList.add('open');
+        document.body.classList.add('modal-open');
+    }
+
+    window.closeModal = function() {
+        document.getElementById('modal').classList.remove('open');
+        document.body.classList.remove('modal-open');
+    }
+
+    async function loadRegistry() {
+        document.body.style.opacity = '1';
+        try {
+            const res = await fetch('/api/grievances/');
+            if (!res.ok) return;
+            window.allGrievances = await res.json();
+            const tbody = document.getElementById('registry-body');
+            const count = document.getElementById('result-count');
+
+            if (window.allGrievances.length === 0) {
+                count.innerText = '0 records';
+                tbody.innerHTML = `<tr><td colspan="4">
+                    <div class="empty-state">
+                        <span class="material-symbols-outlined">folder_open</span>
+                        <p>No grievances filed yet.</p>
+                        <a href="/submit/">
+                            <span class="material-symbols-outlined">add</span>
+                            Lodge a Grievance
+                        </a>
+                    </div>
+                </td></tr>`;
+            } else {
+                count.innerText = `${window.allGrievances.length} record${window.allGrievances.length !== 1 ? 's' : ''} found`;
+                tbody.innerHTML = window.allGrievances.map(g => {
+                    const date = new Date(g.created_at).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+                    return `<tr onclick="openModal('${g.ticket_id}')">
+                        <td class="ticket">${g.ticket_id}</td>
+                        <td class="subject-cell">
+                            <div class="subj">${g.subject}</div>
+                            <div class="cat">${g.category}</div>
+                        </td>
+                        <td class="date-cell">${date}</td>
+                        <td><span class="status-pill ${statusClass(g.status)}">${g.status}</span></td>
+                    </tr>`;
+                }).join('');
+            }
+        } catch (e) { console.error(e); }
+    }
+    loadRegistry();
+
+    /* Close modal on backdrop click */
+    document.getElementById('modal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+        const f = document.createElement('form');
+        f.method = 'post'; f.action = '/accounts/logout/';
+        const t = document.createElement('input');
+        t.type = 'hidden'; t.name = 'csrfmiddlewaretoken'; t.value = '{{ csrf_token }}';
+        f.appendChild(t); document.body.appendChild(f); f.submit();
+    });
+</script>
+</body>
+</html>
